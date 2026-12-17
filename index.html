@@ -45,7 +45,12 @@ button.jouer .icone { position: absolute; inset: 0; margin: auto; width: 54px; h
 .compteur.pret { display: flex; }
 .compteur .nombre { font-family: Ultra, Georgia, serif; font-size: clamp(60px, 17vw, 96px); line-height: 1; font-variant-numeric: tabular-nums; }
 .compteur .texte { font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; max-width: 24ch; line-height: 1.25; }
-a { color: var(--encre); font-size: 14px; }
+a.insta { display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  background: var(--encre); color: var(--papier); border-radius: 999px; padding: 14px 24px;
+  font-weight: 700; font-size: 17px; box-shadow: 0 5px 0 #2a0302; }
+a.insta:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a0302; }
+a.insta svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; }
 </style>
 </head>
 <body>
@@ -76,10 +81,15 @@ a { color: var(--encre); font-size: 14px; }
   <div class="temps"><span id="ecoule">0:00</span><span id="duree">3:18</span></div>
 </div>
 
+<a class="insta" href="https://www.instagram.com/isatis.officiel/" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+  <span>S'abonner sur Instagram<small>@isatis.officiel</small></span>
+</a>
+
 <p class="bas">Écoutez de la bonne musique</p>
 
 <div class="compteur" id="compteur"><span class="nombre" id="nombre"></span><span class="texte" id="texte"></span></div>
-<a href="https://www.instagram.com/isatis.officiel/">@isatis.officiel</a>
+
 
 <audio id="son" src="foulees-sur-la-lune.mp3" preload="metadata"></audio>
 <script>
