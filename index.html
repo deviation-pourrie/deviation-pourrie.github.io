@@ -15,30 +15,36 @@ html, body { height: 100%; }
 body {
   background: var(--papier); color: var(--encre);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
   min-height: 100svh; padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
-  text-align: center; gap: 34px;
+  text-align: center; gap: 22px;
 }
 h1, .bas { font-family: Ultra, Georgia, serif; font-weight: 400; letter-spacing: .02em; line-height: 1.05; }
-h1 { font-size: clamp(30px, 8.5vw, 64px); max-width: 12ch; }
+h1 { font-size: clamp(28px, 8vw, 60px); max-width: 12ch; }
 .bas { font-size: clamp(20px, 5.4vw, 38px); max-width: 16ch; }
-.lecteur { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(420px, 100%); }
+.lecteur { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(420px, 100%); }
 button.jouer {
-  width: 132px; height: 132px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--encre); color: var(--papier); display: grid; place-items: center;
-  box-shadow: 0 10px 0 #2a0302; transition: transform .08s, box-shadow .08s;
-  -webkit-tap-highlight-color: transparent;
+  width: 150px; height: 150px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: none; position: relative; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 244, 214, .9)) drop-shadow(0 8px 10px rgba(62,5,3,.35));
+  transition: transform .1s;
 }
-button.jouer:active { transform: translateY(6px); box-shadow: 0 4px 0 #2a0302; }
-button.jouer svg { width: 54px; height: 54px; fill: currentColor; }
+button.jouer:active { transform: scale(.94); }
+button.jouer .lune { width: 100%; height: 100%; display: block; }
+button.jouer.joue .lune { animation: tourne 40s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+button.jouer .icone { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; fill: var(--encre); }
 .titre { font-family: Shrikhand, Georgia, serif; font-size: 28px; }
 .artiste { font-size: 14px; letter-spacing: .25em; text-transform: uppercase; margin-top: -12px; }
 .barre { width: 100%; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
 .barre div { position: relative; width: 100%; height: 6px; border-radius: 3px; background: rgba(62,5,3,.18); }
 .barre i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--encre); }
 .temps { width: 100%; display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: -10px; color: var(--doux); }
-.compteur { font-size: 15px; color: var(--doux); min-height: 1.3em; }
-.compteur b { color: var(--encre); font-size: 20px; font-variant-numeric: tabular-nums; }
+.compteur { display: none; flex-direction: column; align-items: center; gap: 6px;
+  border: 4px solid var(--encre); border-radius: 18px; padding: 12px 22px 14px; transform: rotate(-2deg); }
+.compteur.pret { display: flex; }
+.compteur .nombre { font-family: Ultra, Georgia, serif; font-size: clamp(60px, 17vw, 96px); line-height: 1; font-variant-numeric: tabular-nums; }
+.compteur .texte { font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; max-width: 24ch; line-height: 1.25; }
 a { color: var(--encre); font-size: 14px; }
 </style>
 </head>
@@ -47,7 +53,22 @@ a { color: var(--encre); font-size: 14px; }
 
 <div class="lecteur">
   <button class="jouer" id="jouer" aria-label="Écouter">
-    <svg id="icone" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg class="lune" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="g" cx="38%" cy="34%" r="70%">
+          <stop offset="0" stop-color="#FFF8E6"/><stop offset=".6" stop-color="#F1E2BE"/><stop offset="1" stop-color="#C9B184"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="49" fill="url(#g)"/>
+      <g fill="#B89E72" opacity=".55">
+        <circle cx="30" cy="28" r="9"/><circle cx="72" cy="36" r="6"/><circle cx="64" cy="72" r="11"/>
+        <circle cx="26" cy="66" r="5"/><circle cx="46" cy="84" r="4"/><circle cx="82" cy="58" r="3.5"/><circle cx="50" cy="14" r="3"/>
+      </g>
+      <g fill="none" stroke="#FFF8E6" stroke-width="1.2" opacity=".7">
+        <circle cx="31" cy="29" r="8.5"/><circle cx="65" cy="73" r="10.5"/>
+      </g>
+    </svg>
+    <svg class="icone" id="icone" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
   </button>
   <div class="titre">Foulées sur la lune</div>
   <div class="artiste">Isatis</div>
@@ -57,7 +78,7 @@ a { color: var(--encre); font-size: 14px; }
 
 <p class="bas">Écoutez de la bonne musique</p>
 
-<p class="compteur" id="compteur"></p>
+<div class="compteur" id="compteur"><span class="nombre" id="nombre"></span><span class="texte" id="texte"></span></div>
 <a href="https://www.instagram.com/isatis.officiel/">@isatis.officiel</a>
 
 <audio id="son" src="foulees-sur-la-lune.mp3" preload="metadata"></audio>
@@ -68,9 +89,10 @@ const icone = document.getElementById('icone');
 const LECTURE = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
 const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
 
-document.getElementById('jouer').onclick = () => son.paused ? son.play() : son.pause();
-son.onplay = () => { icone.innerHTML = PAUSE; };
-son.onpause = son.onended = () => { icone.innerHTML = LECTURE; };
+const jouer = document.getElementById('jouer');
+jouer.onclick = () => son.paused ? son.play() : son.pause();
+son.onplay = () => { icone.innerHTML = PAUSE; jouer.classList.add('joue'); };
+son.onpause = son.onended = () => { icone.innerHTML = LECTURE; jouer.classList.remove('joue'); };
 son.onloadedmetadata = () => { document.getElementById('duree').textContent = mmss(son.duration); };
 son.ontimeupdate = () => {
   document.getElementById('ecoule').textContent = mmss(son.currentTime);
@@ -90,8 +112,10 @@ fetch(COMPTEUR, { method: dejaVu ? 'GET' : 'POST' })
   .then(r => r.json())
   .then(d => {
     sessionStorage.setItem('deviation-vue', '1');
-    if (typeof d.vues === 'number') document.getElementById('compteur').innerHTML =
-      '<b>' + d.vues.toLocaleString('fr-FR') + '</b> ' + (d.vues > 1 ? 'personnes sont passées' : 'personne est passée') + ' par cette déviation';
+    if (typeof d.vues !== 'number') return;
+    document.getElementById('nombre').textContent = d.vues.toLocaleString('fr-FR');
+    document.getElementById('texte').textContent = d.vues > 1 ? 'personnes coincées dans cette déviation' : 'personne coincée dans cette déviation';
+    document.getElementById('compteur').classList.add('pret');
   })
   .catch(() => {});
 </script>
