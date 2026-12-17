@@ -90,7 +90,7 @@ a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; 
 <div class="compteur" id="compteur"><span class="nombre" id="nombre"></span><span class="texte" id="texte"></span></div>
 
 
-<audio id="son" src="foulees-sur-la-lune.mp3#t=17" preload="auto" playsinline></audio>
+<audio id="son" src="foulees-sur-la-lune.mp3#t=17" preload="auto" autoplay playsinline></audio>
 <script>
 const COMPTEUR = 'https://isatis-officiel.com/compteur.php?c=deviation';
 const son = document.getElementById('son');
@@ -105,6 +105,15 @@ let parti = false;
 const auDepart = () => { if (!parti && son.currentTime < DEPART) son.currentTime = DEPART; };
 const lancer = () => { auDepart(); parti = true; return son.play(); };
 jouer.onclick = () => { if (son.paused) lancer(); else son.pause(); };
+
+// Le son part tout seul dès l'arrivée quand le navigateur le permet (bouton pause affiché).
+// Sinon (iPhone, la plupart des navigateurs à la 1re visite), le premier toucher n'importe où le lance.
+const auPremierGeste = e => {
+  if (e.target.closest('#jouer, #barre, a')) return;      // ces éléments gèrent le son eux-mêmes
+  if (son.paused && !parti) lancer().catch(() => { parti = false; });
+};
+['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, auPremierGeste, { passive: true }));
+lancer().catch(() => { parti = false; });
 
 son.onplay = () => { icone.innerHTML = PAUSE; jouer.classList.add('joue'); };
 son.onpause = son.onended = () => { icone.innerHTML = LECTURE; jouer.classList.remove('joue'); };
