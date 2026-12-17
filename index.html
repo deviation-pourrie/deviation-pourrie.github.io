@@ -51,25 +51,9 @@ a.insta { display: inline-flex; align-items: center; gap: 10px; text-decoration:
 a.insta:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a0302; }
 a.insta svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
 a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; }
-#voile {
-  position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
-  background: rgba(62, 5, 3, .9); color: var(--papier); cursor: pointer; text-align: center; padding: 24px;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-tap-highlight-color: transparent;
-}
-#voile.visible { display: flex; }
-#voile .rond { width: 140px; height: 140px; border-radius: 50%; background: var(--papier); display: grid; place-items: center;
-  animation: pouls 1.4s ease-in-out infinite; box-shadow: 0 0 40px rgba(255, 244, 214, .5); }
-#voile .rond svg { width: 58px; height: 58px; fill: var(--encre); margin-left: 8px; }
-#voile p { font-family: Ultra, Georgia, serif; font-size: clamp(26px, 7.5vw, 44px); line-height: 1.1; }
-@keyframes pouls { 50% { transform: scale(1.08); } }
 </style>
 </head>
 <body>
-<div id="voile" role="button" aria-label="Écouter">
-  <div class="rond"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-  <p>Touchez pour écouter</p>
-</div>
-
 <h1>Pendant ce détour forcé</h1>
 
 <div class="lecteur">
@@ -106,7 +90,7 @@ a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; 
 <div class="compteur" id="compteur"><span class="nombre" id="nombre"></span><span class="texte" id="texte"></span></div>
 
 
-<audio id="son" src="foulees-sur-la-lune.mp3#t=17" preload="auto" autoplay playsinline></audio>
+<audio id="son" src="foulees-sur-la-lune.mp3#t=17" preload="auto" playsinline></audio>
 <script>
 const COMPTEUR = 'https://isatis-officiel.com/compteur.php?c=deviation';
 const son = document.getElementById('son');
@@ -122,17 +106,6 @@ const auDepart = () => { if (!parti && son.currentTime < DEPART) son.currentTime
 const lancer = () => { auDepart(); parti = true; return son.play(); };
 jouer.onclick = () => { if (son.paused) lancer(); else son.pause(); };
 
-// Lancer tout de suite. Si le navigateur refuse un son sans geste (iPhone, souvent Chrome),
-// le premier toucher n'importe où sur la page le lance.
-const voile = document.getElementById('voile');
-const auPremierGeste = e => {
-  if (e.target.closest('#jouer, #barre, a, #voile')) return;      // ces éléments gèrent le son eux-mêmes
-  if (son.paused && !parti) lancer().catch(() => { parti = false; });
-};
-['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, auPremierGeste, { passive: true }));
-voile.addEventListener('click', () => { voile.classList.remove('visible'); lancer().catch(() => { parti = false; }); });
-son.addEventListener('play', () => voile.classList.remove('visible'));
-lancer().catch(() => { parti = false; if (son.paused) voile.classList.add('visible'); });
 son.onplay = () => { icone.innerHTML = PAUSE; jouer.classList.add('joue'); };
 son.onpause = son.onended = () => { icone.innerHTML = LECTURE; jouer.classList.remove('joue'); };
 son.onloadedmetadata = () => { document.getElementById('duree').textContent = mmss(son.duration); auDepart(); son.ontimeupdate(); };
