@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pendant cette déviation pourrie</title>
+<meta name="description" content="Écoutez de la bonne musique.">
+<meta name="theme-color" content="#E5D4BA">
+<style>
+@font-face { font-family: Ultra; src: url(Ultra-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Shrikhand; src: url(Shrikhand-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --papier: #E5D4BA; --encre: #3E0503; --doux: #7a4a3a; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--papier); color: var(--encre);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100svh; padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+  text-align: center; gap: 34px;
+}
+h1, .bas { font-family: Ultra, Georgia, serif; font-weight: 400; letter-spacing: .02em; line-height: 1.05; }
+h1 { font-size: clamp(30px, 8.5vw, 64px); max-width: 12ch; }
+.bas { font-size: clamp(20px, 5.4vw, 38px); max-width: 16ch; }
+.lecteur { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(420px, 100%); }
+button.jouer {
+  width: 132px; height: 132px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--encre); color: var(--papier); display: grid; place-items: center;
+  box-shadow: 0 10px 0 #2a0302; transition: transform .08s, box-shadow .08s;
+  -webkit-tap-highlight-color: transparent;
+}
+button.jouer:active { transform: translateY(6px); box-shadow: 0 4px 0 #2a0302; }
+button.jouer svg { width: 54px; height: 54px; fill: currentColor; }
+.titre { font-family: Shrikhand, Georgia, serif; font-size: 28px; }
+.artiste { font-size: 14px; letter-spacing: .25em; text-transform: uppercase; margin-top: -12px; }
+.barre { width: 100%; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.barre div { position: relative; width: 100%; height: 6px; border-radius: 3px; background: rgba(62,5,3,.18); }
+.barre i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--encre); }
+.temps { width: 100%; display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: -10px; color: var(--doux); }
+.compteur { font-size: 15px; color: var(--doux); min-height: 1.3em; }
+.compteur b { color: var(--encre); font-size: 20px; font-variant-numeric: tabular-nums; }
+a { color: var(--encre); font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Pendant cette déviation pourrie</h1>
+
+<div class="lecteur">
+  <button class="jouer" id="jouer" aria-label="Écouter">
+    <svg id="icone" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div class="titre">Foulées sur la lune</div>
+  <div class="artiste">Isatis</div>
+  <div class="barre" id="barre"><div><i id="avance"></i></div></div>
+  <div class="temps"><span id="ecoule">0:00</span><span id="duree">3:18</span></div>
+</div>
+
+<p class="bas">Écoutez de la bonne musique</p>
+
+<p class="compteur" id="compteur"></p>
+<a href="https://www.instagram.com/isatis.officiel/">@isatis.officiel</a>
+
+<audio id="son" src="foulees-sur-la-lune.mp3" preload="metadata"></audio>
+<script>
+const COMPTEUR = 'https://isatis-officiel.com/compteur.php?c=deviation';
+const son = document.getElementById('son');
+const icone = document.getElementById('icone');
+const LECTURE = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+
+document.getElementById('jouer').onclick = () => son.paused ? son.play() : son.pause();
+son.onplay = () => { icone.innerHTML = PAUSE; };
+son.onpause = son.onended = () => { icone.innerHTML = LECTURE; };
+son.onloadedmetadata = () => { document.getElementById('duree').textContent = mmss(son.duration); };
+son.ontimeupdate = () => {
+  document.getElementById('ecoule').textContent = mmss(son.currentTime);
+  document.getElementById('avance').style.width = (son.currentTime / (son.duration || 1) * 100) + '%';
+};
+const barre = document.getElementById('barre');
+const aller = e => {
+  const r = barre.getBoundingClientRect();
+  if (son.duration) son.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * son.duration;
+};
+barre.addEventListener('pointerdown', e => { aller(e); barre.setPointerCapture(e.pointerId); });
+barre.addEventListener('pointermove', e => { if (barre.hasPointerCapture(e.pointerId)) aller(e); });
+
+// Une vue par visite (un rechargement dans le même onglet ne recompte pas).
+const dejaVu = sessionStorage.getItem('deviation-vue');
+fetch(COMPTEUR, { method: dejaVu ? 'GET' : 'POST' })
+  .then(r => r.json())
+  .then(d => {
+    sessionStorage.setItem('deviation-vue', '1');
+    if (typeof d.vues === 'number') document.getElementById('compteur').innerHTML =
+      '<b>' + d.vues.toLocaleString('fr-FR') + '</b> ' + (d.vues > 1 ? 'personnes sont passées' : 'personne est passée') + ' par cette déviation';
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
