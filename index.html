@@ -78,7 +78,7 @@ a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; 
   <div class="titre">Foulées sur la lune</div>
   <div class="artiste">Isatis</div>
   <div class="barre" id="barre"><div><i id="avance"></i></div></div>
-  <div class="temps"><span id="ecoule">0:00</span><span id="duree">3:18</span></div>
+  <div class="temps"><span id="ecoule">0:17</span><span id="duree">3:18</span></div>
 </div>
 
 <a class="insta" href="https://www.instagram.com/isatis.officiel/" target="_blank" rel="noopener">
@@ -90,7 +90,7 @@ a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; 
 <div class="compteur" id="compteur"><span class="nombre" id="nombre"></span><span class="texte" id="texte"></span></div>
 
 
-<audio id="son" src="foulees-sur-la-lune.mp3" preload="metadata"></audio>
+<audio id="son" src="foulees-sur-la-lune.mp3#t=17" preload="metadata"></audio>
 <script>
 const COMPTEUR = 'https://isatis-officiel.com/compteur.php?c=deviation';
 const son = document.getElementById('son');
@@ -99,16 +99,23 @@ const LECTURE = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 5h4v14H6zM14 5
 const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
 
 const jouer = document.getElementById('jouer');
-jouer.onclick = () => son.paused ? son.play() : son.pause();
+// Le son commence à 17 s (on peut toujours revenir au début avec la barre).
+const DEPART = 17;
+let parti = false;
+const auDepart = () => { if (!parti && son.currentTime < DEPART) son.currentTime = DEPART; };
+jouer.onclick = () => {
+  if (son.paused) { auDepart(); parti = true; son.play(); } else son.pause();
+};
 son.onplay = () => { icone.innerHTML = PAUSE; jouer.classList.add('joue'); };
 son.onpause = son.onended = () => { icone.innerHTML = LECTURE; jouer.classList.remove('joue'); };
-son.onloadedmetadata = () => { document.getElementById('duree').textContent = mmss(son.duration); };
+son.onloadedmetadata = () => { document.getElementById('duree').textContent = mmss(son.duration); auDepart(); son.ontimeupdate(); };
 son.ontimeupdate = () => {
   document.getElementById('ecoule').textContent = mmss(son.currentTime);
   document.getElementById('avance').style.width = (son.currentTime / (son.duration || 1) * 100) + '%';
 };
 const barre = document.getElementById('barre');
 const aller = e => {
+  parti = true;
   const r = barre.getBoundingClientRect();
   if (son.duration) son.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * son.duration;
 };
