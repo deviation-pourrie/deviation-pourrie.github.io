@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pendant cette déviation pourrie</title>
+<title>Pendant ce détour forcé</title>
 <meta name="description" content="Foulées sur la lune · Isatis">
 <meta name="theme-color" content="#E5D4BA">
 <style>
@@ -54,7 +54,7 @@ a.insta small { display: block; font-weight: 400; font-size: 13px; opacity: .8; 
 </style>
 </head>
 <body>
-<h1>Pendant cette déviation pourrie</h1>
+<h1>Pendant ce détour forcé</h1>
 
 <div class="lecteur">
   <button class="jouer" id="jouer" aria-label="Écouter">
@@ -138,7 +138,7 @@ fetch(COMPTEUR, { method: dejaVu ? 'GET' : 'POST' })
     sessionStorage.setItem('deviation-vue', '1');
     if (typeof d.vues !== 'number') return;
     document.getElementById('nombre').textContent = d.vues.toLocaleString('fr-FR');
-    document.getElementById('texte').textContent = d.vues > 1 ? 'personnes coincées dans cette déviation' : 'personne coincée dans cette déviation';
+    document.getElementById('texte').textContent = d.vues > 1 ? 'personnes coincées dans ce détour' : 'personne coincée dans ce détour';
     document.getElementById('compteur').classList.add('pret');
   })
   .catch(() => {});
